@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block avisos %}{% endblock %}
+{% block contenido %}
+<div class="acceso">
+    <section class="acceso-presentacion">
+        <p class="etiqueta">Foro de Fórmula 1</p>
+        <h2>La carrera acaba.<br><em>El debate sigue.</em></h2>
+    </section>
+    <section class="panel formulario acceso-formulario">
+        <h1>{% block titulo_formulario %}{% endblock %}</h1>
+        {% include 'avisos.html' %}
+        {% block formulario %}{% endblock %}
+    </section>
+</div>
+{% endblock %}
