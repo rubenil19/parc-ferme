@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block titulo %}Error {{ codigo }}{% endblock %}
+{% block contenido %}
+<section class="panel estado-error ancho">
+    <span class="codigo" aria-hidden="true">{{ codigo }}</span>
+    <p class="etiqueta">Error {{ codigo }}</p>
+    <h1>No se pudo completar la solicitud</h1>
+    <p>{{ mensaje }}</p>
+    <div class="acciones">
+        {% if g.usuario %}
+            <a class="boton boton-primario" href="{{ url_for('feed') }}">Volver al foro</a>
+        {% endif %}
+        <a class="boton {{ 'boton-sutil' if g.usuario else 'boton-primario' }}" href="{{ url_for('inicio') }}">Volver al inicio</a>
+    </div>
+</section>
+{% endblock %}
