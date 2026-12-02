@@ -1,0 +1,17 @@
+{# Se reutiliza este bloque junto a la acción que genera cada aviso. #}
+{% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% if mensajes %}
+        <div class="avisos">
+            {% for tipo, mensaje in mensajes %}
+                {% set error = tipo == 'error' %}
+                <div class="aviso aviso-{{ tipo }}">
+                    <span class="aviso-icono" aria-hidden="true">{{ '!' if error else '✓' }}</span>
+                    <div role="{{ 'alert' if error else 'status' }}">
+                        <p class="aviso-titulo">{{ 'Revisa los datos' if error and request.method == 'POST' else 'Atención' if error else 'Todo listo' }}</p>
+                        <p class="aviso-mensaje">{{ mensaje }}</p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
