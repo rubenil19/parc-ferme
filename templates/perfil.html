@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block titulo %}Mi perfil{% endblock %}
+{% block avisos %}{% endblock %}
+{% block contenido %}
+<header class="seccion-cabecera"><div><p class="etiqueta">Tu cuenta</p><h1>Mi perfil</h1></div></header>
+<div class="rejilla-perfil">
+    <section class="panel formulario">
+        <span class="perfil-avatar" aria-hidden="true">{{ g.usuario.nombre[0]|upper }}</span>
+        <h2>Datos de registro</h2>
+        <dl>
+            <dt>Nombre de usuario</dt><dd>{{ g.usuario.nombre }}</dd>
+            <dt>Correo electrónico</dt><dd>{{ g.usuario.correo }}</dd>
+        </dl>
+    </section>
+    <section class="panel formulario">
+        <h2>Cambiar contraseña</h2>
+        {% include 'avisos.html' %}
+        <form method="post">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <label for="actual">Contraseña actual</label>
+            <input id="actual" name="actual" type="password" maxlength="128" autocomplete="current-password" required>
+            <label for="nueva">Nueva contraseña</label>
+            <input id="nueva" name="nueva" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+            <label for="confirmar">Repite la nueva contraseña</label>
+            <input id="confirmar" name="confirmar" type="password" minlength="8" maxlength="128" autocomplete="new-password" required>
+            <button class="boton boton-primario" type="submit">Guardar contraseña</button>
+        </form>
+    </section>
+</div>
+{% endblock %}
