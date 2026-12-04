@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ publicacion.titulo }}{% endblock %}
+{% block avisos %}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('feed', categoria=publicacion.categoria) }}">← {{ publicacion.categoria }}</a>
+<article class="panel debate ancho {{ {'Pilotos': 'cat-pilotos', 'Escuderías': 'cat-escuderias', 'Reglamento': 'cat-reglamento'}.get(publicacion.categoria, '') }}">
+    <span class="categoria">{{ publicacion.categoria }}</span>
+    <h1>{{ publicacion.titulo }}</h1>
+    <div class="autor">
+        <span class="avatar" aria-hidden="true">{{ publicacion.autor[0]|upper }}</span>
+        <strong>{{ publicacion.autor }}</strong>
+        <time datetime="{{ publicacion.fecha[:10] }}">{{ publicacion.fecha[:10] }}</time>
+    </div>
+    <p class="texto-completo">{{ publicacion.contenido }}</p>
+</article>
+<section class="ancho hilo" id="comentarios">
+    <h2>Comentarios <span class="total">{{ comentarios|length }}</span></h2>
+    {% include 'avisos.html' %}
+    <div class="lista">
+        {% for comentario in comentarios %}
+            <article class="panel tarjeta">
+                <div class="autor">
+                    <span class="avatar" aria-hidden="true">{{ comentario.autor[0]|upper }}</span>
+                    <strong>{{ comentario.autor }}</strong>
+                    <time datetime="{{ comentario.fecha[:10] }}">{{ comentario.fecha[:10] }}</time>
+                </div>
+                <p class="texto-completo">{{ comentario.contenido }}</p>
+            </article>
+        {% else %}
+            <p>Aún no hay comentarios.</p>
+        {% endfor %}
+    </div>
+    <form class="panel formulario" method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label for="respuesta">Añadir comentario</label>
+        <textarea id="respuesta" name="contenido" rows="4" maxlength="2000" required>{{ respuesta }}</textarea>
+        <button class="boton boton-primario" type="submit">Publicar comentario</button>
+    </form>
+</section>
+{% endblock %}
