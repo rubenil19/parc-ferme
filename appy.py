@@ -89,3 +89,127 @@ def requiere_sesion(vista):
 def inicio():
     return render_template("inicio.html")
 
+
+# El registro valida los datos y guarda únicamente el hash de la contraseña.
+@app.route("/registro", methods=["GET", "POST"])
+def registro():
+    if g.usuario is not None:
+        return redirect(url_for("feed"))
+
+    nombre = ""
+    correo = ""
+    if request.method == "POST":
+        nombre = request.form.get("nombre", "").strip()
+        correo = request.form.get("correo", "").strip().lower()
+        contrasena = request.form.get("contrasena", "")
+        partes = correo.split("@")
+        if not 2 <= len(nombre) <= 40:
+            flash("El nombre debe tener entre 2 y 40 caracteres.", "error")
+        elif (
+            len(correo) > 254 or len(partes) != 2 or not partes[0]
+            or "." not in partes[1].strip(".")
+            or any(caracter.isspace() for caracter in correo)
+        ):
+            flash("Introduce un correo válido.", "error")
+        elif not 8 <= len(contrasena) <= 128:
+            flash("La contraseña debe tener entre 8 y 128 caracteres.", "error")
+        else:
+            conexion = obtener_bd()
+            try:
+                with conexion:
+                    conexion.execute(
+                        "INSERT INTO usuarios (nombre, correo, contrasena) VALUES (?, ?, ?)",
+                        (nombre, correo, generate_password_hash(contrasena)),
+                    )
+            except sqlite3.IntegrityError:
+                flash("Ya existe una cuenta con ese correo.", "error")
+            else:
+                flash("Cuenta creada. Ya puedes iniciar sesión.", "exito")
+                return redirect(url_for("login"))
+
+    return render_template("registro.html", nombre=nombre, correo=correo)
+
+
+# La sesión conserva el identificador de la cuenta tras comprobar las credenciales.
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if g.usuario is not None:
+        return redirect(url_for("feed"))
+
+    correo = ""
+    if request.method == "POST":
+        correo = request.form.get("correo", "").strip().lower()
+        contrasena = request.form.get("contrasena", "")
+        usuario = obtener_bd().execute(
+            "SELECT id, contrasena FROM usuarios WHERE correo = ?", (correo,),
+        ).fetchone()
+        if (
+            usuario is not None and len(contrasena) <= 128
+            and check_password_hash(usuario["contrasena"], contrasena)
+        ):
+            session.clear()
+            session["usuario_id"] = usuario["id"]
+            return redirect(url_for("feed"))
+        flash("El correo o la contraseña son incorrectos.", "error")
+
+    return render_template("login.html", correo=correo)
+
+
+@app.post("/logout")
+@requiere_sesion
+def logout():
+    session.clear()
+    return redirect(url_for("inicio"))
+
+
+# Se comprueba la contraseña actual antes de guardar la nueva.
+@app.route("/perfil", methods=["GET", "POST"])
+@requiere_sesion
+def perfil():
+    if request.method == "POST":
+        actual = request.form.get("actual", "")
+        nueva = request.form.get("nueva", "")
+        confirmar = request.form.get("confirmar", "")
+        if len(actual) > 128 or not check_password_hash(g.usuario["contrasena"], actual):
+            flash("La contraseña actual es incorrecta.", "error")
+        elif not 8 <= len(nueva) <= 128:
+            flash("La nueva contraseña debe tener entre 8 y 128 caracteres.", "error")
+        elif nueva != confirmar:
+            flash("Las contraseñas nuevas no coinciden.", "error")
+        else:
+            conexion = obtener_bd()
+            with conexion:
+                cursor = conexion.execute(
+                    "UPDATE usuarios SET contrasena = ? WHERE id = ? AND contrasena = ?",
+                    (generate_password_hash(nueva), g.usuario["id"], g.usuario["contrasena"]),
+                )
+            if cursor.rowcount == 0:
+                flash("La contraseña ha cambiado. Comprueba la contraseña actual.", "error")
+                return redirect(url_for("perfil"))
+            flash("Contraseña actualizada.", "exito")
+            return redirect(url_for("perfil"))
+
+    return render_template("perfil.html")
+
+
+# El feed une las publicaciones con sus autores y calcula el resumen.
+@app.get("/foro")
+@requiere_sesion
+def feed():
+    categoria = request.args.get("categoria", "")
+    if categoria and categoria not in CATEGORIAS:
+        abort(400)
+    consulta = """
+        SELECT p.id, p.titulo, p.categoria, p.fecha, u.nombre AS autor,
+               substr(p.contenido, 1, 180) AS resumen,
+               length(p.contenido) AS longitud,
+               (SELECT count(*) FROM comentarios c WHERE c.publicacion_id = p.id) AS respuestas
+        FROM publicaciones p JOIN usuarios u ON p.autor_id = u.id
+    """
+    parametros = ()
+    if categoria:
+        consulta += " WHERE p.categoria = ?"
+        parametros = (categoria,)
+    consulta += " ORDER BY p.fecha DESC, p.id DESC"
+    publicaciones = obtener_bd().execute(consulta, parametros).fetchall()
+    return render_template("feed.html", publicaciones=publicaciones, categoria=categoria)
