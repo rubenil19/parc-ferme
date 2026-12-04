@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block titulo %}Nuevo debate{% endblock %}
+{% block avisos %}{% endblock %}
+{% block contenido %}
+<a class="volver" href="{{ url_for('feed') }}">← Volver al foro</a>
+<section class="panel formulario ancho">
+    <h1>Nuevo debate</h1>
+    {% include 'avisos.html' %}
+    <form method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label for="titulo">Título</label>
+        <input id="titulo" name="titulo" value="{{ titulo }}" minlength="5" maxlength="120" required>
+        <label for="categoria">Categoría</label>
+        <select id="categoria" name="categoria" required>
+            <option value="">Selecciona una categoría</option>
+            {% for nombre in categorias %}
+                <option value="{{ nombre }}" {% if nombre == categoria %}selected{% endif %}>{{ nombre }}</option>
+            {% endfor %}
+        </select>
+        <label for="texto">Contenido</label>
+        <textarea id="texto" name="contenido" rows="7" minlength="10" maxlength="5000" required>{{ contenido }}</textarea>
+        <button class="boton boton-primario" type="submit">Publicar debate</button>
+    </form>
+</section>
+{% endblock %}
