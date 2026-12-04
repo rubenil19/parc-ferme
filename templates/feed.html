@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block titulo %}Foro{% endblock %}
+{% block contenido %}
+<header class="foro-cabecera">
+    <div>
+        <p class="etiqueta">Foro de Fórmula 1 · Temporada 2026</p>
+        <h1>{{ categoria or 'Debates' }}</h1>
+        <p>La conversación sigue después de la bandera a cuadros.</p>
+    </div>
+    <a class="boton boton-primario" href="{{ url_for('nueva_publicacion') }}"><span aria-hidden="true">＋</span> Nuevo debate</a>
+</header>
+<nav class="filtros panel" aria-label="Filtrar debates por categoría">
+    <span class="filtros-titulo">Categoría</span>
+    <a href="{{ url_for('feed') }}" {% if not categoria %}aria-current="page"{% endif %}>Todos</a>
+    {% for nombre in categorias %}
+        <a href="{{ url_for('feed', categoria=nombre) }}" {% if nombre == categoria %}aria-current="page"{% endif %}>{{ nombre }}</a>
+    {% endfor %}
+</nav>
+<section class="rejilla-debates" aria-label="Publicaciones">
+    {% for post in publicaciones %}
+        <article class="panel tarjeta debate-resumen {{ {'Pilotos': 'cat-pilotos', 'Escuderías': 'cat-escuderias', 'Reglamento': 'cat-reglamento'}.get(post.categoria, '') }}">
+            <div class="meta">
+                <span class="categoria">{{ post.categoria }}</span>
+                <time datetime="{{ post.fecha[:10] }}">{{ post.fecha[:10] }}</time>
+            </div>
+            <h2><a href="{{ url_for('detalle', publicacion_id=post.id) }}">{{ post.titulo }}</a></h2>
+            <p>{{ post.resumen }}{% if post.longitud > 180 %}…{% endif %}</p>
+            <div class="tarjeta-pie">
+                <span><span class="avatar avatar-mini" aria-hidden="true">{{ post.autor[0]|upper }}</span>{{ post.autor }}</span>
+                <span>{{ post.respuestas }} {{ 'comentario' if post.respuestas == 1 else 'comentarios' }}</span>
+            </div>
+        </article>
+    {% else %}
+        <div class="panel estado-vacio">
+            <span class="tema-icono" aria-hidden="true">⚑</span>
+            <h2>{% if categoria %}Todavía no hay debates en {{ categoria }}{% else %}Todavía no hay debates{% endif %}</h2>
+            <p>Abre un debate para empezar la conversación.</p>
+            <a class="boton boton-sutil" href="{{ url_for('nueva_publicacion') }}">Crear debate</a>
+        </div>
+    {% endfor %}
+</section>
+{% endblock %}
