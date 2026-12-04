@@ -1,0 +1,17 @@
+{% extends 'acceso.html' %}
+{% block titulo %}Registro{% endblock %}
+{% block titulo_formulario %}Crear cuenta{% endblock %}
+{% block formulario %}
+    <form method="post">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <label for="nombre">Nombre de usuario</label>
+        <input id="nombre" name="nombre" value="{{ nombre }}" minlength="2" maxlength="40" autocomplete="nickname" required>
+        <label for="correo">Correo electrónico</label>
+        <input id="correo" name="correo" type="email" value="{{ correo }}" maxlength="254" autocomplete="email" required>
+        <label for="contrasena">Contraseña</label>
+        <input id="contrasena" name="contrasena" type="password" minlength="8" maxlength="128" autocomplete="new-password" aria-describedby="regla" required>
+        <small class="texto-ayuda" id="regla">Mínimo 8 caracteres.</small>
+        <button class="boton boton-primario" type="submit">Registrarme</button>
+    </form>
+    <p>¿Ya tienes cuenta? <a href="{{ url_for('login') }}">Inicia sesión</a>.</p>
+{% endblock %}
