@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+{% set equipos = [
+    ('Mercedes', 652, '#27f4d2', 'George Russell · Kimi Antonelli'),
+    ('Ferrari', 510, '#e8002d', 'Lewis Hamilton · Charles Leclerc'),
+    ('Red Bull Racing', 415, '#3671c6', 'Max Verstappen · Isack Hadjar'),
+    ('McLaren', 398, '#ff8000', 'Lando Norris · Oscar Piastri'),
+    ('Racing Bulls', 114, '#6692ff', 'Liam Lawson · Arvid Lindblad'),
+    ('Alpine', 69, '#ff87bc', 'Pierre Gasly · Franco Colapinto'),
+    ('Haas', 31, '#a0a6ad', 'Oliver Bearman · Esteban Ocon'),
+    ('Audi', 28, '#c8102e', 'Nico Hülkenberg · Gabriel Bortoleto'),
+    ('Williams', 12, '#64c4ff', 'Alexander Albon · Carlos Sainz'),
+    ('Aston Martin', 7, '#229971', 'Fernando Alonso · Lance Stroll'),
+    ('Cadillac', 0, '#d9d9df', 'Sergio Pérez · Valtteri Bottas')
+] %}
+{% set pilotos = [
+    ('Kimi Antonelli', 'Mercedes', 390, '#27f4d2'),
+    ('Max Verstappen', 'Red Bull', 279, '#3671c6'),
+    ('George Russell', 'Mercedes', 262, '#27f4d2'),
+    ('Lewis Hamilton', 'Ferrari', 261, '#e8002d'),
+    ('Charles Leclerc', 'Ferrari', 249, '#e8002d'),
+    ('Lando Norris', 'McLaren', 246, '#ff8000'),
+    ('Oscar Piastri', 'McLaren', 152, '#ff8000'),
+    ('Isack Hadjar', 'Red Bull', 122, '#3671c6'),
+    ('Liam Lawson', 'Racing Bulls', 89, '#6692ff'),
+    ('Pierre Gasly', 'Alpine', 42, '#ff87bc')
+] %}
+{% block contenido %}
+
+<section class="portada">
+    <div class="portada-texto">
+        <span class="portada-sello"><i aria-hidden="true"></i> Temporada 2026 · Nueva era del reglamento</span>
+        <p class="etiqueta">Parc Fermé</p>
+        <h1>La carrera acaba.<em>El debate sigue.</em></h1>
+        <p>Habla de la última carrera, analiza las estrategias de boxes y comparte tus pronósticos con otros aficionados.</p>
+        <div class="acciones">
+            {% if g.usuario %}
+                <a class="boton boton-primario" href="{{ url_for('feed') }}">Entrar al foro <span aria-hidden="true">→</span></a>
+            {% else %}
+                <a class="boton boton-primario" href="{{ url_for('registro') }}">Unirme al foro <span aria-hidden="true">→</span></a>
+                <a class="boton boton-sutil" href="{{ url_for('login') }}">Ya tengo cuenta</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="portada-grafico" aria-hidden="true"></div>
+</section>
+
+<div class="cifras">
+    <div><strong>11</strong><span>escuderías en 2026, con Audi y Cadillac como novedad</span></div>
+    <div><strong>24</strong><span>Grandes Premios en el calendario de 2027</span></div>
+    <div><strong>10</strong><span>fines de semana de sprint en 2027, frente a 6 en 2026</span></div>
+    <div><strong>22</strong><span>países visitará el campeonato en 2027</span></div>
+</div>
+
+<section class="seccion" aria-labelledby="campeonato">
+    <div class="seccion-titulo">
+        <div><p class="etiqueta">Mundial 2026</p><h2 id="campeonato">Así llegamos al final</h2></div>
+        <p>Antonelli y Mercedes ya tienen sus títulos. La batalla está en los puestos de honor y en el podio final del campeonato.</p>
+    </div>
+    <div class="bloque-doble">
+        <div class="panel clasificacion">
+            <h3>Pilotos <small>Tras el GP de São Paulo</small></h3>
+            <ol>
+                {% for nombre, equipo, pts, color in pilotos %}
+                <li class="fila" style="--equipo: {{ color }}; --ancho: {{ (pts / 390 * 100)|round(1) }}">
+                    <span class="pos">{{ loop.index }}</span>
+                    <span class="nombre"><b>{{ nombre }}{% if loop.first %}<span class="campeon">Campeón</span>{% endif %}<em>{{ equipo }}</em></b><span class="barra-puntos"></span></span>
+                    <span class="puntos">{{ pts }}</span>
+                </li>
+                {% endfor %}
+            </ol>
+            <p class="nota-fuente">Puntos a 11 de noviembre de 2026. Fuente: DIRECTV Insider.</p>
+        </div>
+        <div>
+            <div class="parrilla" aria-label="Parrilla y clasificación de constructores">
+                {% for nombre, pts, color, pilotos_equipo in equipos %}
+                <article class="equipo" style="--equipo: {{ color }}">
+                    <h4>{{ nombre }} <span>{{ pts }} pts</span></h4>
+                    <p>{{ pilotos_equipo }}</p>
+                </article>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="seccion" aria-labelledby="horizonte">
+    <div class="horizonte">
+        <p class="etiqueta">Próxima temporada</p>
+        <h2 id="horizonte" style="font-size: clamp(2.4rem, 6vw, 4.4rem)">Horizonte 2027</h2>
+        <p class="horizonte-intro">Veinticuatro Grandes Premios en veintidós países, diez sprints y dos regresos muy esperados. El campeonato arranca en marzo y vuelve a terminar en Abu Dabi.</p>
+        <ul class="hitos">
+            <li><time>Marzo</time><h3>Bahréin abre el telón</h3><p>Test de pretemporada en Bahréin y primera carrera del 12 al 14 de marzo, con sprint incluido.</p></li>
+            <li><span class="vuelve">Vuelve</span><time>20 de junio</time><h3>Portugal · Portimão</h3><p>El Autódromo Internacional do Algarve recupera su Gran Premio y se une al calendario de 2027.</p></li>
+            <li><span class="vuelve">Vuelve</span><time>3 de octubre</time><h3>Türkiye · Estambul</h3><p>Regresa entre Azerbaiyán y Singapur. Barcelona-Catalunya y Países Bajos salen del calendario.</p></li>
+            <li><time>Junio</time><h3>Sprint en Mónaco</h3><p>Por primera vez, el Gran Premio de Mónaco incluirá carrera al sprint.</p></li>
+            <li><time>2–4 de julio</time><h3>Silverstone</h3><p>El Gran Premio de Gran Bretaña mantiene su fin de semana de sprint en pleno verano.</p></li>
+            <li><time>Diciembre</time><h3>Final en Abu Dabi</h3><p>El cierre vuelve a ser en Yas Marina, con Qatar como penúltima cita.</p></li>
+        </ul>
+        <div class="horizonte-pie">
+            <p>Algunas citas de Oriente Medio podrían cambiar según la situación en la región.</p>
+            <a href="https://www.formula1.com/en/latest/article/formula-1-reveals-calendar-for-2027-season-with-10-sprint-events.5J8ePLyjRuMyWEIDNUKgY4">Calendario de 2027 en formula1.com ↗</a>
+        </div>
+    </div>
+</section>
+
+<section class="seccion temas" aria-labelledby="temas">
+    <div class="seccion-titulo">
+        <div><p class="etiqueta">Foro</p><h2 id="temas">Elige tu debate</h2></div>
+        <p>Cuatro categorías para hablar de todo lo que pasa dentro y fuera de la pista.</p>
+    </div>
+    <div class="rejilla-temas">
+        {% for nombre, descripcion, icono in [
+            ('Grandes Premios', 'Carreras, estrategias y paradas en boxes.', '⚑'),
+            ('Pilotos', 'Rendimiento, rivalidades y fichajes.', '◎'),
+            ('Escuderías', 'Monoplazas, mejoras y decisiones de equipo.', '▰'),
+            ('Reglamento', 'Sanciones, cambios de reglas y decisiones de los comisarios.', '§')
+        ] %}
+            <article class="panel tema">
+                <span class="tema-numero" aria-hidden="true">0{{ loop.index }}</span>
+                <span class="tema-icono" aria-hidden="true">{{ icono }}</span>
+                <h3>{% if g.usuario %}<a href="{{ url_for('feed', categoria=nombre) }}">{{ nombre }}</a>{% else %}{{ nombre }}{% endif %}</h3>
+                <p>{{ descripcion }}</p>
+            </article>
+        {% endfor %}
+    </div>
+</section>
+
+{% if not g.usuario %}
+<section class="seccion">
+    <div class="llamada">
+        <div><h2>Tu sitio en la parrilla</h2><p>Crea tu cuenta en un minuto y abre tu primer debate.</p></div>
+        <a class="boton boton-primario" href="{{ url_for('registro') }}">Unirme al foro <span aria-hidden="true">→</span></a>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
